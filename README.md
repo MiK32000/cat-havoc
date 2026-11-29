@@ -1,9 +1,9 @@
 # Cat Havoc
 
-**You're a speedy cat wreaking havoc, trying not to get caught by the owner.**
-Smash as much as you can and stay out of the owner's hands, in a big house or in a park cut up by canals.
+**You're a speedy cat wreaking havoc, trying not to get caught.**
+Smash as much as you can and stay out of the owner's hands: in a big house, in a park cut up by canals, or in a snowy prison yard with three guards after you.
 
-A one-file browser game built with [three.js](https://threejs.org/). No install, no build step.
+A one-file browser game built with [three.js](https://threejs.org/). No install, no build step. It works with a keyboard, a mouse, or a phone.
 
 ## Play it
 
@@ -11,9 +11,10 @@ Every version has its own permanent link, so an older version never changes when
 
 | Version | Play | Notes |
 |---|---|---|
-| **cat.v2** | **<https://mik32000.github.io/cat-havoc/v2/>** | Second version: 9-room house, a park, three game modes, a main menu, Cat cam and new controls. See the update notes below. |
+| **cat.v3** | **<https://mik32000.github.io/cat-havoc/v3/>** | Third version: a snowy Prison map with three guards, an opening intro on every map, smaller obstacle hitboxes for the cat, straight-line mouse steering, and touch controls for phones. See the update notes below. |
+| cat.v2 | <https://mik32000.github.io/cat-havoc/v2/> | Second version: 9-room house, a park, three game modes, a main menu, Cat cam (with its fade to darkness) and new controls. |
 | cat.v1 | <https://mik32000.github.io/cat-havoc/v1/> | First version, exactly as it was released: one small three-room house and a 60-second round. |
-| Latest | <https://mik32000.github.io/cat-havoc/> | Always the newest published version (right now that is cat.v2). |
+| Latest | <https://mik32000.github.io/cat-havoc/> | Always the newest published version (right now that is cat.v3). |
 
 You can also download [`index.html`](index.html) and double-click it. The game loads three.js from a CDN, so it needs an internet connection either way.
 
@@ -30,6 +31,48 @@ The game started as a five-line card:
 The rules around it: the whole game fits on one screen, you can play with the mouse, the arrow keys or a tap, and the score is always shown.
 
 ## Update notes
+
+### cat.v3: what's new
+
+**A third map: the Prison**
+- One big snowy yard, **90 by 57 units** (bigger than the house or the park), inside a **tall chain-link fence topped with barbed wire**. The fence is the edge of the map; there are no walls between the parts of the yard. The camera shows it one section at a time (nine sections) and glides from one to the next, always showing a little of its neighbours.
+- **Prison buildings** (three cell blocks, an infirmary, a mess hall and an administration office) block the way. You can run round their outsides but never inside. They are drawn as cutaways, so you can see **22 other cats asleep** in the cells, the infirmary beds and on the mess hall tables, with little Z's floating up. There are guard towers in the corners, a main gate with a "Federal Penitentiary" sign, and snowy pine trees outside the fence.
+- **Obstacles:** snowmen, piles of snow and police barricades, including pairs of barricades with a gap only the cat can squeeze through. As on the other maps there are no safe hiding spots.
+- **It's snowing.** The cat wears a **black-and-white prison jumpsuit** with a number on its back (only on this map).
+- **54 breakable things**, 6 in every section: guards' thermoses, snow globes, smuggled bottles, radios and emergency lamps. They glow yellow like everything else breakable.
+
+**Three security guards**
+- Instead of one owner there are **three guards** in navy uniforms and caps. They run at **6.6** (the owner runs at 7.4 and the cat at 8), a little slower because there are three of them.
+- They try to **cut you off, wherever you go**: one heads straight for where you are going, and the other two aim further ahead and come at your path from the left and the right. They each find their own way round the obstacles and don't pile up on top of each other.
+- Like the owner they can trip on broken bits (1 in 5, stunned for 2 seconds). If any guard touches you, you're caught: **"The guards got you."**
+
+**An intro on every map** (any key, click or tap skips it; **Esc** goes back to the menu)
+- **Prison:** the cat paces its cell, the cell wall blows out, and it leaps into the yard. Then the **alarm blares for 3 seconds** with flashing red and blue lights, beacons on the towers and gate, an ALARM! banner and a siren, while the guards turn towards the cat with their arms raised. Then the round starts.
+- **House:** the cat trots into the Dining room (top middle), leaps onto the pillar and shoves a **stone head** off it. The head tips, falls and smashes, and **the rubble stays there for the whole round.**
+- **Park:** the cat leaps onto the fountain in the middle-left area (the Fountain plaza), stamps, and sets off a **geyser** that throws it up, somersaulting. **The geyser keeps going for the whole round**, with spray and spilled water round the fountain.
+- Each round begins where its intro ends (the Dining room, the Fountain plaza or the prison yard). The head start of the owner or guards counts from when the round starts.
+- The intros make their own sounds (a blast, a crash, a whoosh and a siren) with the browser's audio. For people who prefer less motion, the flashing is slowed right down.
+
+**Smaller hitboxes for the cat**
+- Most obstacles are a little smaller for the cat than for the owner and guards (by up to 0.4 units on each side), so **the cat fits through gaps they can't**. The build-time check still makes sure there are no safe hiding spots, and it now only removes a piece of clutter when that really helps, so a room is never stripped bare.
+
+**Straight-line mouse steering**
+- With the mouse the cat now **runs straight in the direction of the cursor**. It no longer works out a route round things: if an obstacle is in the way it runs into it (and slides along it if the cursor is off to one side). It still slows down as it reaches the cursor.
+
+**Cat cam without the fade**
+- The black fade round the edges of the screen is gone. Cat cam now just keeps the camera on the cat, and you see as much of the map as fits your window. (A switch in the code, `CAT_CAM_FADE`, brings the fade back.)
+
+**Phones and tablets**
+- **Joystick:** touch the left half of the screen and a joystick appears under your thumb. The cat runs the way you push it (straight up on the screen is up the map). A tiny nudge does nothing, and about half way is full speed.
+- **SPRINT button:** hold the button on the right to sprint. Use both thumbs at once.
+- The touch controls switch on by themselves on a phone or tablet (and the first time you touch a touch laptop), and stay out of the way of the mouse and keyboard.
+- **A main menu made for phones.** Held upright, Map and Mode sit side by side with bigger dropdowns, a full-width Cat cam switch, a big PLAY button, a short explanation of the touch controls and a tip to turn the phone sideways. On its side the menu shrinks to a compact strip. Buttons are bigger to tap, and it keeps clear of notches and rounded corners.
+- Phones start with **Cat cam on**, and held upright they frame a narrower, taller patch of the map so the cat isn't tiny. A short reminder of the controls shows the first time a round starts, the result card says "Tap anywhere to play again", and the intro says "Tap to skip".
+
+**Smaller changes**
+- Menu keys: **1 / 2 / 3** pick the map (House, Park, Prison) and **4 / 5 / 6** pick the mode (they used to be 3 / 4 / 5).
+- The house and park keep exactly the same obstacle layouts; only two pieces of clutter in the house and one in the park were cleared to make room for the new start spots.
+- The menu text under the dropdowns describes the intro of the map you picked.
 
 ### cat.v2: what's new
 
@@ -51,12 +94,12 @@ The rules around it: the whole game fits on one screen, you can play with the mo
 **Cat cam** (an on/off switch on the main menu)
 - The camera follows the cat all the time instead of showing a whole room.
 - The whole map stays loaded, and everything **fades smoothly into view** as the cat gets closer and fades back into darkness as it moves away (nothing pops in).
-- You can see an area of 32 by 23 world units around the cat, with the middle 22 by 13 fully clear. The limit is measured in the game's own units, so zooming the web page or resizing the window can't show more of the map.
+- You can see an area of 32 by 23 world units around the cat, with the middle 22 by 13 fully clear. The limit is measured in the game's own units, so zooming the web page or resizing the window can't show more of the map. *(This fade was removed again in cat.v3.)*
 
 **Main menu**
 - The title screen has dropdowns for **Map** and **Mode**, a **Cat cam** on/off switch and a Play button.
 - Behind it plays a looping animation: you sit on the couch in the living room, with a high beamed ceiling and a spinning fan, while the cat is chased through the house (into the kitchen and the hall too) by the owner. Every room has the same high ceiling, and the doorways are tall arches the owner can walk through.
-- Keyboard shortcuts: **1 / 2** pick the map, **3 / 4 / 5** pick the mode, **C** toggles Cat cam, **Enter** or **Space** plays.
+- Keyboard shortcuts: **1 / 2** pick the map, **3 / 4 / 5** pick the mode, **C** toggles Cat cam, **Enter** or **Space** plays. *(In cat.v3 the map keys are 1 / 2 / 3 and the mode keys 4 / 5 / 6.)*
 - During a round the **MENU** button (or **Esc**) takes you back to the menu. After a round, the result card has **Play again** and **Main menu** buttons.
 - The corner counter changes with the mode: time left, things left, or time survived.
 
@@ -70,8 +113,8 @@ The rules around it: the whole game fits on one screen, you can play with the mo
 **New controls** (both ways of playing are always available, there is no setting)
 - **WASD** or the **arrow keys** run the cat, and **Space** sprints.
 - Use only the **mouse** and the cat follows the cursor; hold the **left mouse button** to sprint. The cursor becomes a **red dot** while the mouse is steering.
-- On touch screens the cat follows your finger, and a second finger down sprints.
-- The cat is much smoother round furniture and corners: it plans its route with a wider margin, its body is a little slimmer against obstacles, it eases its steering, and it slows down as it reaches the cursor.
+- On touch screens the cat follows your finger, and a second finger down sprints. *(cat.v3 replaced this with a joystick and a SPRINT button.)*
+- The cat is much smoother round furniture and corners: it plans its route with a wider margin, its body is a little slimmer against obstacles, it eases its steering, and it slows down as it reaches the cursor. *(In cat.v3 the mouse steers in a straight line instead.)*
 
 **Smaller changes**
 - The owner waits 2 seconds at the start of a round (it was 1.5), because the maps are bigger.
@@ -82,38 +125,42 @@ The rules around it: the whole game fits on one screen, you can play with the mo
 
 ## How a round works
 
+- Every map starts with a short **intro** (any key, click or tap skips it). Then the round begins and the clock starts.
 - **Classic:** you have **60 seconds**. The clock is in the top-right and turns red for the last 10 seconds. Reach zero without being caught and you win: **"You got away!"**
-- **Break everything:** smash every last thing in the map to win: **"You broke everything!"**
+- **Break everything:** smash every last thing in the map to win: **"You broke everything!"** (54 things in the house, 42 in the park, 54 in the prison.)
 - **Endless:** survive as long as you can. The game ends when you are caught.
-- If the owner catches you in any mode you lose: **"Caught!"** Press a movement key, click or tap to play again, or go back to the main menu.
+- If the owner (or a guard) catches you in any mode you lose: **"Caught!"** Press a movement key, click or tap to play again, or go back to the main menu.
 - Your **score** is in the top-left.
 
 ## Mechanics
 
-**Breaking things.** Run into a vase, potted plant, lamp, mug or fish bowl (in the park: a flower pot, gnome, lantern, bottle or bird bath) and it smashes for **10 points**. There are 6 breakable things in every room of the house and 7 in every area of the park. In Classic and Endless a replacement shows up in the same room a few seconds after you break one; in Break everything nothing comes back.
+**Breaking things.** Run into a vase, potted plant, lamp, mug or fish bowl (in the park: a flower pot, gnome, lantern, bottle or bird bath; in the prison: a thermos, snow globe, bottle, radio or emergency lamp) and it smashes for **10 points**. There are 6 breakable things in every room of the house, 7 in every area of the park and 6 in every section of the prison. In Classic and Endless a replacement shows up in the same room or area a few seconds after you break one; in Break everything nothing comes back.
 
 **Broken bits are slippery.** Every smashed thing leaves a puddle and shards on the floor. Run over them later and you **slip, spin and are stunned for 1 second**: you can't steer while the owner closes in. They vanish after 10 seconds. Two details keep it fair:
 - You never slip at the moment you break something. The pieces only become slippery after you have run clear of them.
 - After you recover you are briefly safe from slipping again, so one pile can't trap you twice in a row.
 
-**Sprinting.** Hold Space (or the left mouse button) to sprint at **13** instead of your normal speed of **8**. It also makes you slide more when you change direction, so sprinting is faster but harder to steer round broken bits. That is the choice at the heart of the game.
+**Sprinting.** Hold Space (or the left mouse button, or the SPRINT button on a touch screen) to sprint at **13** instead of your normal speed of **8**. It also makes you slide more when you change direction, so sprinting is faster but harder to steer round broken bits. That is the choice at the heart of the game.
 
-**The owner.** He chases you, but he is smart about it: he aims for where you are *heading* to cut you off, and he walks round through other doors to trap you. He waits 2 seconds at the start, then moves just under your normal speed (7.4), so sprinting is how you get away from a trap. If he touches you, you are caught. If he steps on broken bits he may trip (1 in 5) and be stunned for 2 seconds.
+**The owner.** In the house and the park he chases you, but he is smart about it: he aims for where you are *heading* to cut you off, and he walks round through other doors to trap you. He waits 2 seconds at the start of the round, then moves just under your normal speed (7.4), so sprinting is how you get away from a trap. If he touches you, you are caught. If he steps on broken bits he may trip (1 in 5) and be stunned for 2 seconds.
 
-**The maps.** The house has 9 rooms and the park has 6 areas, and in both you can always run in circles. Furniture, trees, canals and walls block both of you, and there are no hiding spots: the owner can get to every corner.
+**The guards.** In the prison there are three of them instead (speed 6.6). One chases where you are heading, and the other two aim further ahead from either side to cut you off. They start moving a moment after the alarm, they can trip like the owner, and any one of them catching you ends the round.
+
+**The maps.** The house has 9 rooms, the park has 6 areas, and the prison is one big yard with 9 camera sections; in all of them you can always run in circles. Furniture, trees, canals, snowmen, snow piles, barricades, buildings and walls block both of you, and there are no hiding spots: the owner and the guards can get to every corner. Most obstacles are a little smaller for the cat, though, so it can squeeze through gaps they can't.
 
 ## Controls
 
 | Action | Keyboard | Mouse | Touch |
 |---|---|---|---|
-| Run | **WASD** or the arrow keys | Move the mouse: the cat follows the cursor (round furniture, through doors) | The cat follows your finger |
-| Sprint | Hold **Space** | Hold the **left button** (**Space** works too) | Put a second finger down |
-| Start / play again | Enter or Space on the menu; a movement key on the result card | Click **PLAY** / **Play again** | Tap **PLAY** / **Play again** |
+| Run | **WASD** or the arrow keys | Move the mouse: the cat runs straight towards the cursor (it doesn't walk round things) | Drag on the left half of the screen: a joystick appears, and the cat runs the way you push it |
+| Sprint | Hold **Space** | Hold the **left button** (**Space** works too) | Hold the **SPRINT** button on the right |
+| Start / play again | Enter or Space on the menu; a movement key on the result card | Click **PLAY** / **Play again** | Tap **PLAY** / **Play again** (or tap anywhere on the result card) |
+| Skip an intro | Any key | Click | Tap |
 | Back to the menu | **Esc** (or **M** on the result card) | The **MENU** button | The **MENU** button |
 
-On the main menu, **1 / 2** pick the map, **3 / 4 / 5** pick the mode and **C** switches Cat cam on and off.
+On the main menu, **1 / 2 / 3** pick the map, **4 / 5 / 6** pick the mode and **C** switches Cat cam on and off.
 
 ## Built with
 
 - [three.js](https://threejs.org/) r128, loaded from the cdnjs CDN
-- Plain HTML, CSS and JavaScript in a single file. Floors and furniture are drawn from simple shapes at runtime, so there are no image files.
+- Plain HTML, CSS and JavaScript in a single file. Floors, furniture, snowmen and buildings are drawn from simple shapes at runtime, and the sounds are made with the browser's audio, so there are no image or sound files.
