@@ -103,10 +103,16 @@
   /* ---- phones and tablets ---- */
   :root { --joy: clamp(110px, 32vmin, 160px); }
   html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
-  .touchHelp, .rotateTip { display: none; flex-basis: 100%; margin: 4px 0 0; font-size: 12px; line-height: 1.35; opacity: .8; }
-  body.touchUI .touchHelp { display: block; }
+  .rotateTip { display: none; flex-basis: 100%; margin: 4px 0 0; font-size: 12px; line-height: 1.35; opacity: .8; }
   @media (orientation: portrait) { body.touchUI .rotateTip { display: block; } }
   body.touchUI .panel .keys, body.touchUI #help { display: none; }
+  /* on a touch screen the dropdowns are replaced by big buttons: one tap picks a map or a mode */
+  .seg { display: none; gap: 6px; width: 100%; min-width: 270px; }
+  body.touchUI .seg { display: flex; }
+  body.touchUI .panel .field .sel { display: none; }
+  .seg button { flex: 1 1 0; min-width: 0; min-height: 54px; font: inherit; font-weight: 700; font-size: 15px; line-height: 1.15; color: #fff; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.25); border-radius: 12px; padding: 6px 4px; cursor: pointer; pointer-events: auto; }
+  .seg button:active { background: rgba(255,255,255,.24); }
+  .seg button[aria-checked="true"] { border-color: var(--accent); background: rgba(255,179,71,.3); }
   /* touch controls, shown only while playing: drag on the left half to steer (a joystick appears under your thumb), hold the right half to sprint */
   #joyZone, #sprintZone { position: fixed; bottom: 0; height: 62%; display: none; touch-action: none; z-index: 5; }
   #joyZone { left: 0; width: 50%; }
@@ -148,7 +154,8 @@
     .panel .field.cam { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
     #modeDesc { grid-column: 1 / -1; flex: none; margin: 0; min-height: 0; font-size: 13px; }
     #playBtn { grid-column: 1 / -1; width: 100%; padding: 12px; }
-    .touchHelp, .rotateTip, .panel .keys { grid-column: 1 / -1; margin: 0; }
+    .rotateTip, .panel .keys { grid-column: 1 / -1; margin: 0; }
+    body.touchUI .panel .field:not(.cam) { grid-column: 1 / -1; }                      /* (the map and the mode each get a full row of big buttons) */
     .stat { min-width: 92px; padding: 5px 12px; }
     .stat b { font-size: 26px; }
     #hud { padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); }
@@ -160,8 +167,16 @@
     .panel { padding: 8px 14px; gap: 0 18px; border-radius: 16px; }
     #modeDesc { flex: 1 1 240px; min-height: 0; margin: 4px 0; font-size: 12px; }
     #playBtn { padding: 8px 40px; }
-    .touchHelp { font-size: 11px; }
     #hud { padding-top: max(6px, env(safe-area-inset-top)); }
+    /* phone on its side, with touch buttons: map and mode side by side on the first row, Cat cam and a big PLAY on the second */
+    body.touchUI .panel { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px 14px; align-items: end; justify-content: stretch; padding: 10px 14px 12px; }
+    body.touchUI .panel .field { margin: 0; width: 100%; }
+    body.touchUI .panel .field:not(.cam) { grid-column: span 3; }
+    body.touchUI .panel .field.cam { grid-column: 1 / 4; flex-direction: row; align-items: center; justify-content: space-between; }
+    body.touchUI #modeDesc { display: none; }
+    body.touchUI #playBtn { grid-column: 4 / 7; width: 100%; min-height: 58px; padding: 8px; font-size: 22px; }
+    body.touchUI .seg button { min-height: 52px; font-size: 16px; }
+    body.touchUI .toggle { min-height: 54px; }
   }
 </style>
 </head>
@@ -178,14 +193,15 @@
   <h1 class="menuTitle">Cat Havoc<small>a speedy cat, a grumpy owner and a lot of breakable things</small></h1>
   <div class="panel">
     <div class="field"><label for="selMap">MAP</label>
-      <select id="selMap" class="sel"><option value="house">House (1)</option><option value="park">Park (2)</option><option value="prison">Prison (3)</option></select></div>
+      <select id="selMap" class="sel"><option value="house">House (1)</option><option value="park">Park (2)</option><option value="prison">Prison (3)</option></select>
+      <div class="seg" id="segMap" role="radiogroup" aria-label="Map"><button data-v="house" role="radio" tabindex="-1">House</button><button data-v="park" role="radio" tabindex="-1">Park</button><button data-v="prison" role="radio" tabindex="-1">Prison</button></div></div>
     <div class="field"><label for="selMode">MODE</label>
-      <select id="selMode" class="sel"><option value="classic">Classic (4)</option><option value="break">Break everything (5)</option><option value="endless">Endless (6)</option></select></div>
+      <select id="selMode" class="sel"><option value="classic">Classic (4)</option><option value="break">Break everything (5)</option><option value="endless">Endless (6)</option></select>
+      <div class="seg" id="segMode" role="radiogroup" aria-label="Mode"><button data-v="classic" role="radio" tabindex="-1">Classic</button><button data-v="break" role="radio" tabindex="-1">Break everything</button><button data-v="endless" role="radio" tabindex="-1">Endless</button></div></div>
     <div class="field cam"><label for="camBtn">CAT CAM (C)</label>
       <button id="camBtn" class="toggle" role="switch" aria-checked="false" tabindex="-1"><span class="knob"></span><span id="camBtnText">Off</span></button></div>
     <p id="modeDesc"></p>
     <button id="playBtn" tabindex="-1">PLAY</button>
-    <p class="touchHelp">Touch controls: drag your thumb on the <b>left</b> side of the screen to steer the cat (a joystick appears), and hold the <b>SPRINT</b> button on the <b>right</b> to run faster.</p>
     <p class="rotateTip">Tip: turn your phone sideways for a wider view.</p>
     <p class="keys">Enter or Space to play &nbsp;·&nbsp; keys 1-3 pick the map, 4-6 the mode, C toggles cat cam &nbsp;·&nbsp; in the game: WASD / arrows + Space to sprint, or the mouse (the cat follows the cursor, hold left click to sprint)</p>
   </div>
@@ -1766,8 +1782,9 @@ function updateFade() {                  // point the fade at the cat, or switch
   else { FADE.rect.value.set(0, 0, 1e5, 1e5); FADE.soft.value = 1; }
 }
 function computeCatCamFit() {            // how far back must the camera be for the framed area (and the tallest things in it) to fit on screen?
-  const hgt = world.def.style === 'house' ? 3.9 : 4.6, target = new THREE.Vector3(0, 0.6, 0.4), pts = [];
-  const tall = window.innerWidth < window.innerHeight * 0.9, fw = tall ? 7.5 : CAT_CAM.fw, fd = tall ? 13 : CAT_CAM.fd;     // (a phone held upright frames a narrower, taller patch of the map, so the cat isn't tiny)
+  const hgt = touchUI ? 1.5 : world.def.style === 'house' ? 3.9 : 4.6, target = new THREE.Vector3(0, 0.6, 0.4), pts = [];     // (on a phone the very tops of tall things may be cut off at the edge, so the frame can be tighter)
+  const tall = window.innerWidth < window.innerHeight * 0.9;
+  const fw = tall ? (touchUI ? 4.8 : 7.5) : (touchUI ? 9.5 : CAT_CAM.fw), fd = tall ? 13 : (touchUI ? 4.5 : CAT_CAM.fd);     // (a phone frames a much smaller patch of the map, so the cat is big: about twice the zoom of a computer, and narrower and taller when held upright)
   for (const x of [-fw, fw]) for (const y of [0, hgt]) for (const z of [-fd, fd]) pts.push(new THREE.Vector3(x, y, z));
   const fits = d => {
     camera.position.copy(target).addScaledVector(camDir, d); camera.lookAt(target); camera.updateMatrixWorld();
@@ -2115,6 +2132,7 @@ function tryStart() { if (canStart()) startRound(); }
 /* Main menu */
 function refreshMenuUi() {
   $('selMap').value = selectedMap; $('selMode').value = selectedMode;
+  for (const [id, cur] of [['segMap', selectedMap], ['segMode', selectedMode]]) for (const b of $(id).children) b.setAttribute('aria-checked', b.dataset.v === cur ? 'true' : 'false');   // (the touch-screen buttons)
   $('camBtn').setAttribute('aria-checked', selectedCam ? 'true' : 'false'); $('camBtnText').textContent = selectedCam ? 'On' : 'Off';
   $('modeDesc').textContent = MODES[selectedMode].desc + MAP_BLURB[selectedMap] + (selectedCam ? ' Cat cam is on: the camera follows the cat all the time.' : '');
 }
@@ -2136,6 +2154,9 @@ function showMenu() {
 }
 for (const [id, apply] of [['selMap', v => { selectedMap = v; }], ['selMode', v => { selectedMode = v; }]]) {
   $(id).addEventListener('change', e => { apply(e.target.value); refreshMenuUi(); e.target.blur(); });   // (blur so Enter / Space start the game again)
+}
+for (const [id, apply] of [['segMap', v => { selectedMap = v; }], ['segMode', v => { selectedMode = v; }]]) {      // (on touch screens: tap a button to pick)
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; apply(b.dataset.v); refreshMenuUi(); b.blur(); });
 }
 $('camBtn').addEventListener('click', e => { selectedCam = !selectedCam; refreshMenuUi(); e.currentTarget.blur(); });   // Cat cam is an on/off button
 $('playBtn').addEventListener('click', playSelected);
@@ -2180,6 +2201,7 @@ function setTouchUI(on) {
   if (touchUI === on) return;
   touchUI = on; document.body.classList.toggle('touchUI', on);
   if (!on) touchReset();
+  if (world && catCamOn && state === 'playing') { computeCatCamFit(); snapCatCam(); }                 // (the zoom differs between touch and mouse)
   $('introHint').textContent = on ? 'Tap to skip' : 'Press any key or click to skip';
 }
 function joyRelease() { joy.id = null; joy.x = joy.y = joy.mag = 0; joyBase.classList.remove('on'); joyBase.style.left = joyBase.style.top = joyBase.style.bottom = ''; joyKnob.style.transform = ''; }
