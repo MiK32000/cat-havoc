@@ -11,10 +11,11 @@ Every version has its own permanent link, so an older version never changes when
 
 | Version | Play | Notes |
 |---|---|---|
-| **cat.v3** | **<https://mik32000.github.io/cat-havoc/v3/>** | Third version: a snowy Prison map with three guards, an opening intro on every map, smaller obstacle hitboxes for the cat, straight-line mouse steering, and touch controls for phones. See the update notes below. |
+| **cat.v4** | **<https://mik32000.github.io/cat-havoc/v4/>** | Fourth version: records with a name of up to 5 letters, a public leaderboard with a section for each game mode, a QR code in the main menu, and more phone polish (no double-tap zoom, no address bar, swipe down to reload). See the update notes below. |
+| cat.v3 | <https://mik32000.github.io/cat-havoc/v3/> | Third version: a snowy Prison map with three guards, an opening intro on every map, smaller obstacle hitboxes for the cat, straight-line mouse steering, and touch controls for phones. |
 | cat.v2 | <https://mik32000.github.io/cat-havoc/v2/> | Second version: 9-room house, a park, three game modes, a main menu, Cat cam (with its fade to darkness) and new controls. |
 | cat.v1 | <https://mik32000.github.io/cat-havoc/v1/> | First version, exactly as it was released: one small three-room house and a 60-second round. |
-| Latest | <https://mik32000.github.io/cat-havoc/> | Always the newest published version (right now that is cat.v3). |
+| Latest | <https://mik32000.github.io/cat-havoc/> | Always the newest published version (right now that is cat.v4). |
 
 You can also download [`index.html`](index.html) and double-click it. The game loads three.js from a CDN, so it needs an internet connection either way.
 
@@ -31,6 +32,35 @@ The game started as a five-line card:
 The rules around it: the whole game fits on one screen, you can play with the mouse, the arrow keys or a tap, and the score is always shown.
 
 ## Update notes
+
+### cat.v4: what's new
+
+**Records**
+- When a match ends you save it under a **name of up to 5 letters** (A to Z). The game remembers your name, and **one name can have many records**.
+- The result card shows the **updated records log for that game mode and that name**, best first, with your new run highlighted and a note if it's a new personal best. Each mode shows **time and points in its own order**:
+  - **Classic:** ranked by **points** (then time). A run counts whether you won or got caught.
+  - **Break everything:** ranked by **fastest time** (then points). Only a finished run is saved, so if you're caught the card says so instead.
+  - **Endless:** ranked by **longest survival** (then points).
+- Your own runs are kept in your browser (so they work offline). Your log also **includes your name's runs from the public leaderboard**, which the game reads from this repo each time it's used.
+
+**A public leaderboard**
+- A **trophy button in the main menu** opens it. It has **three sections, one for each game mode** (Classic, Break everything, Endless), each showing the top 10 with the map beside every run. On phones the three sections become tabs. Your own name is highlighted, and you can set or change your name there.
+- The leaderboard is a file in this repo, [`records.json`](records.json), and the game reads it every time it is opened. If it can't be reached, the game shows the last copy it saw.
+- **How a run gets on it:** the result card has a **Submit to leaderboard** button when the run would make the top 10. It opens a new GitHub issue that is already filled in; you only press **Submit new issue** (you need a GitHub account for that). A small workflow ([`.github/workflows/leaderboard.yml`](.github/workflows/leaderboard.yml)) then checks the run, adds it to `records.json`, replies on the issue and closes it. It shows up in the game within a few minutes.
+- **What the check looks at** ([`.github/scripts/add-score.js`](.github/scripts/add-score.js)): the name is 1 to 5 letters; the map and mode are real; points are a multiple of 10; the numbers have to be possible (a Break everything run must score exactly 10 points for every breakable thing on that map and can't be impossibly fast); a repeat of a run already there is ignored; each name keeps its best 5 runs per mode, and the top 50 per mode are kept. The text of the issue is treated as untrusted and is never run as a command.
+- Scores are reported by the game itself, so a determined person could still make one up. This is a friendly leaderboard, not an anti-cheat system, and names aren't verified (two people using the same name share a log).
+
+**A QR code in the main menu**
+- The top-left corner of the main menu shows a **QR code that opens the game** (the Latest link above), so you can put it on a phone by scanning it from another screen. It is smaller on phones.
+
+**More polish on phones**
+- **No double-tap zoom:** double-tapping no longer zooms the page. Taps and swipes still work normally.
+- **No address bar:** the game asks the browser to go fullscreen on your first tap and again each time you tap PLAY or Play again. Android Chrome and iPads allow that. An iPhone's Safari doesn't, but "Add to Home Screen" there opens the game with no address bar.
+- **Swipe down to reload:** in the main menu, drag down from the upper part of the screen (on the animation or the title) and let go to reload the game. It doesn't work during a round, so the joystick can't set it off.
+- When a phone is on its side the result card puts the result and buttons on the left and the records log on the right, so nothing needs scrolling.
+
+**Small fixes**
+- A guard or the owner can no longer end up with an invalid position if they ever land exactly on top of the cat.
 
 ### cat.v3: what's new
 
@@ -130,8 +160,9 @@ The rules around it: the whole game fits on one screen, you can play with the mo
 - **Classic:** you have **60 seconds**. The clock is in the top-right and turns red for the last 10 seconds. Reach zero without being caught and you win: **"You got away!"**
 - **Break everything:** smash every last thing in the map to win: **"You broke everything!"** (54 things in the house, 42 in the park, 54 in the prison.)
 - **Endless:** survive as long as you can. The game ends when you are caught.
-- If the owner (or a guard) catches you in any mode you lose: **"Caught!"** Press a movement key, click or tap to play again, or go back to the main menu.
+- If the owner (or a guard) catches you in any mode you lose: **"Caught!"** Press a movement key or click **Play again** (tap it on a phone), or go back to the main menu.
 - Your **score** is in the top-left.
+- When the round ends your run is saved under your name and the result card shows your records log for that mode (see **Records and the leaderboard** below).
 
 ## Mechanics
 
@@ -155,13 +186,27 @@ The rules around it: the whole game fits on one screen, you can play with the mo
 |---|---|---|---|
 | Run | **WASD** or the arrow keys | Move the mouse: the cat runs straight towards the cursor (it doesn't walk round things) | Drag on the left half of the screen: a joystick appears, and the cat runs the way you push it |
 | Sprint | Hold **Space** | Hold the **left button** (**Space** works too) | Hold the **SPRINT** button on the right |
-| Start / play again | Enter or Space on the menu; a movement key on the result card | Click **PLAY** / **Play again** | Tap **PLAY** / **Play again** (or tap anywhere on the result card) |
+| Start / play again | Enter or Space on the menu; a movement key on the result card | Click **PLAY** / **Play again** | Tap **PLAY** / **Play again** |
 | Skip an intro | Any key | Click | Tap |
 | Back to the menu | **Esc** (or **M** on the result card) | The **MENU** button | The **MENU** button |
+| Leaderboard | Click the trophy button (**Esc** closes it) | Click the trophy button | Tap the trophy button |
+| Reload the game | Reload the page | Reload the page | Swipe down from the top of the main menu |
 
 On the main menu, **1 / 2 / 3** pick the map, **4 / 5 / 6** pick the mode and **C** switches Cat cam on and off.
+
+## Records and the leaderboard
+
+**For players:** finish a match, type a name of up to 5 letters, and the result card shows your records for that mode. Open the trophy button in the main menu to see the leaderboard (three sections: Classic by points, Break everything by fastest time, Endless by longest survival). Use **Submit to leaderboard** on the result card to put a run on it.
+
+**For whoever looks after the repo:**
+- [`records.json`](records.json) is the public leaderboard: `{ "version": 1, "updated": "...", "classic": [...], "break": [...], "endless": [...] }`, where each run is `{ "name", "points", "time", "map", "date" }`. The game reads it from `raw.githubusercontent.com` each time the leaderboard or a result card needs it, so a change shows up within a few minutes of being committed.
+- The workflow only reacts to new issues whose title starts with `[score]`. It commits `records.json` as `github-actions[bot]`. To remove a run, delete its entry from `records.json` and commit. To start the leaderboard over, set the three lists back to `[]`.
+- To try the check by hand: `ISSUE_BODY="$(cat issue.txt)" node .github/scripts/add-score.js records.json` (see the comment at the top of the script).
+- When running the game from a local web server on `localhost`, it reads `records.json` from that server instead, which is handy for testing.
 
 ## Built with
 
 - [three.js](https://threejs.org/) r128, loaded from the cdnjs CDN
 - Plain HTML, CSS and JavaScript in a single file. Floors, furniture, snowmen and buildings are drawn from simple shapes at runtime, and the sounds are made with the browser's audio, so there are no image or sound files.
+- A GitHub Actions workflow plus a small Node script keep the leaderboard in [`records.json`](records.json), so there is no server or database.
+- The QR code in the main menu is a pre-made pattern drawn from the game file itself, so it needs no library either.

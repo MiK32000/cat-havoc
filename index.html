@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#1b1426">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cat Havoc">
 <title>Cat Havoc</title>
 <style>
   :root { --panel: rgba(27, 20, 38, .82); --accent: #ffb347; }
@@ -146,8 +148,9 @@
   }
   @media (max-width: 720px) {                                   /* phone held upright */
     #menu { padding: max(14px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
-    .menuTitle { font-size: clamp(34px, 12vw, 56px); }
-    .menuTitle small { font-size: 12px; letter-spacing: .03em; padding: 0 10px; }
+    .menuHead { padding: 0 70px; }                                              /* (room for the QR code on the left and the leaderboard button on the right) */
+    .menuTitle { font-size: clamp(30px, 10.5vw, 52px); }
+    .menuTitle small { font-size: 11px; letter-spacing: .03em; padding: 0; }
     .panel { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; justify-content: stretch; align-items: stretch; padding: 12px; border-radius: 18px; max-height: 72vh; overflow-y: auto; }
     .panel .field { margin: 0; width: 100%; }
     .panel .field .sel { width: 100%; min-width: 0; }
@@ -178,6 +181,83 @@
     body.touchUI .seg button { min-height: 52px; font-size: 16px; }
     body.touchUI .toggle { min-height: 54px; }
   }
+
+  /* ---- records and the leaderboard ---- */
+  .card { max-height: 100%; overflow-y: auto; pointer-events: auto; }
+  .menuHead { position: relative; width: 100%; }
+  /* the QR code in the top-left of the main menu (scan it to open the game on another device) */
+  #qr { display: none; position: absolute; top: 2px; left: 2px; flex-direction: column; align-items: center; gap: 5px; padding: 7px 7px 6px; background: var(--panel); border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.35); pointer-events: none; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+  body.inMenu #qr { display: flex; }
+  #qrCanvas { display: block; width: 92px; height: 92px; border-radius: 4px; background: #fff; image-rendering: pixelated; image-rendering: crisp-edges; }
+  @media (max-width: 720px), (max-height: 460px) { #qr { padding: 4px; border-radius: 10px; } #qr span { display: none; } #qrCanvas { width: 58px; height: 58px; } }
+  /* phones: a double tap never zooms the page (taps and swipes still work), and pulling down in the main menu reloads it */
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  #pull { position: fixed; left: 50%; top: 0; z-index: 30; transform: translate(-50%, -140%); padding: 10px 20px; border-radius: 999px; background: var(--panel); border: 2px solid rgba(255,255,255,.35); font-size: 14px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.4); transition: transform .18s ease-out; }
+  #pull.drag { transition: none; }
+  #pull.ready { border-color: var(--accent); color: var(--accent); }
+  #lbBtn { display: none; position: absolute; top: 2px; right: 2px; align-items: center; gap: 8px; pointer-events: auto; cursor: pointer; font: inherit; font-weight: 800; font-size: 14px; letter-spacing: .04em; color: #fff; background: var(--panel); border: 2px solid rgba(255,255,255,.28); border-radius: 999px; padding: 9px 16px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  #lbBtn:hover { border-color: var(--accent); }
+  body.inMenu #lbBtn { display: flex; }
+  #lbBtn .ico { font-size: 20px; line-height: 1; }
+  #lb { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: rgba(10,6,18,.74); }
+  #lb.hidden { display: none; }
+  .lbCard { width: min(1040px, 100%); max-height: 100%; overflow-y: auto; background: #241a35; border-radius: 22px; padding: 18px 22px 16px; box-shadow: 0 10px 40px rgba(0,0,0,.55); }
+  .lbHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .lbHead h2 { margin: 0; font-size: clamp(22px, 4vw, 30px); color: var(--accent); }
+  #lbClose { cursor: pointer; font: inherit; font-size: 18px; font-weight: 800; color: #fff; background: rgba(255,255,255,.12); border: 0; border-radius: 12px; width: 44px; height: 44px; }
+  #lbClose:hover { background: rgba(255,255,255,.24); }
+  .lbName { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 4px 0 10px; }
+  .lbName label { font-size: 11px; font-weight: 700; letter-spacing: .16em; opacity: .7; }
+  .lbName input, .recForm input { font: inherit; font-weight: 800; font-size: 16px; letter-spacing: .25em; text-transform: uppercase; text-align: center; width: 10ch; color: #fff; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.3); border-radius: 12px; padding: 9px 8px; -webkit-user-select: text; user-select: text; }
+  .lbName input:focus, .recForm input:focus { outline: none; border-color: var(--accent); background: rgba(255,179,71,.16); }
+  #nameMsg, #recMsg { font-size: 13px; opacity: .85; }
+  .lbTabs { display: none; gap: 6px; margin: 4px 0 8px; }
+  .lbTabs button { flex: 1 1 0; min-height: 44px; font: inherit; font-weight: 700; font-size: 14px; color: #fff; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.25); border-radius: 12px; cursor: pointer; padding: 4px; }
+  .lbTabs button.on { border-color: var(--accent); background: rgba(255,179,71,.28); }
+  #lbStatus { margin: 4px 0 10px; font-size: 13px; opacity: .75; }
+  .lbCols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .lbCols section { background: rgba(255,255,255,.05); border-radius: 16px; padding: 10px 10px 8px; min-width: 0; }
+  .lbCols h3 { margin: 2px 4px 8px; font-size: 16px; }
+  .lbCols h3 small { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  .lbNote { margin: 12px 2px 0; font-size: 12px; opacity: .6; }
+  .recEmpty { margin: 12px 6px; font-size: 13px; opacity: .65; }
+  .recList { list-style: none; margin: 0; padding: 0; }
+  .recList li { display: grid; grid-template-columns: 1.7em 8.4ch minmax(0, 1fr) minmax(0, 1fr) 3.3em; gap: 4px; align-items: center; padding: 6px 6px; border-radius: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .recList li:nth-child(odd) { background: rgba(255,255,255,.05); }
+  .recList li.head { font-size: 10px; font-weight: 700; letter-spacing: .12em; opacity: .55; background: none; padding-top: 0; padding-bottom: 2px; }
+  .recList .rk { opacity: .6; font-weight: 700; }
+  .recList .nm { font-weight: 800; letter-spacing: .08em; }
+  .recList .v1 { font-weight: 800; }
+  .recList .v2 { opacity: .75; }
+  .recList .mp { font-size: 11px; opacity: .6; text-align: right; }
+  .recList li.me .nm { color: var(--accent); }
+  .recList li.hi { background: rgba(255,179,71,.3); box-shadow: inset 0 0 0 2px var(--accent); }
+  .recList li.gap { grid-template-columns: 1fr; text-align: center; opacity: .5; padding: 0; background: none; line-height: 1; }
+  .recBox { margin: 10px 0 4px; text-align: left; }
+  .recBox:empty { display: none; }
+  .recHead { margin: 0 4px 6px; font-size: 14px; }
+  .recHead b { color: var(--accent); letter-spacing: .12em; }
+  .recHead small { opacity: .65; }
+  .recNote { margin: 8px 4px 0; font-size: 13px; line-height: 1.35; }
+  .recNote.good { color: #ffd27a; font-weight: 700; }
+  .recForm { text-align: center; padding: 8px 0; }
+  .recForm p { margin: 0 0 8px; font-size: 14px; }
+  .recForm .opt { margin-left: 6px; vertical-align: middle; }
+  .recActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; justify-content: center; }
+  .recActions a, .recActions button { text-decoration: none; text-align: center; }
+  @media (max-width: 1000px) { .lbCols { grid-template-columns: 1fr; } .lbCols section { display: none; } .lbCols section.on { display: block; } .lbTabs { display: flex; } }
+  @media (max-width: 720px) {
+    #lbBtn { padding: 0; width: 48px; height: 48px; justify-content: center; } #lbBtn .txt { display: none; }
+    .card { padding: 16px 14px; } .lbCard { padding: 14px 12px; border-radius: 18px; } .recList li { font-size: 13px; padding: 6px 4px; }
+  }
+  @media (max-height: 460px) {              /* a short screen (a phone on its side): the result on the left, the records log on the right, so nothing needs scrolling */
+    .card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); column-gap: 20px; align-items: center; width: 100%; max-width: min(940px, 100%); padding: 14px 18px; }
+    .card h1 { grid-column: 1; margin: 0 0 4px; font-size: 30px; }
+    .card #ovText { grid-column: 1; margin: 0 0 6px; font-size: 14px; }
+    .card .row2 { grid-column: 1; margin-top: 6px; }
+    .card .go { grid-column: 1; margin: 8px 0 0; }
+    .card .recBox { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+  }
 </style>
 </head>
 <body>
@@ -190,7 +270,11 @@
 </div>
 
 <div id="menu">
-  <h1 class="menuTitle">Cat Havoc<small>a speedy cat, a grumpy owner and a lot of breakable things</small></h1>
+  <div class="menuHead">
+    <div id="qr" role="img" aria-label="QR code that opens the game: https://mik32000.github.io/cat-havoc/" title="https://mik32000.github.io/cat-havoc/"><canvas id="qrCanvas"></canvas><span>SCAN TO PLAY</span></div>
+    <h1 class="menuTitle">Cat Havoc<small>a speedy cat, a grumpy owner and a lot of breakable things</small></h1>
+    <button id="lbBtn" tabindex="-1" aria-label="Open the leaderboard"><span class="ico">&#127942;</span><span class="txt">Leaderboard</span></button>
+  </div>
   <div class="panel">
     <div class="field"><label for="selMap">MAP</label>
       <select id="selMap" class="sel"><option value="house">House (1)</option><option value="park">Park (2)</option><option value="prison">Prison (3)</option></select>
@@ -211,11 +295,29 @@
   <div class="card">
     <h1 id="ovTitle"></h1>
     <p id="ovText"></p>
+    <div id="recBox" class="recBox"></div>
     <div class="row2">
       <button class="opt" id="againBtn" tabindex="-1">Play again</button>
       <button class="opt" id="toMenuBtn" tabindex="-1">Main menu <small>M</small></button>
     </div>
     <p class="go" id="ovGo">Press an arrow key, click or tap to play again</p>
+  </div>
+</div>
+
+<div id="lb" class="hidden" role="dialog" aria-modal="true" aria-label="Leaderboard">
+  <div class="lbCard">
+    <div class="lbHead"><h2>&#127942; Leaderboard</h2><button id="lbClose" aria-label="Close the leaderboard" tabindex="-1">&#10005;</button></div>
+    <div class="lbName"><label for="nameIn">YOUR NAME (UP TO 5 LETTERS)</label>
+      <input id="nameIn" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="NAME">
+      <span id="nameMsg" role="status"></span></div>
+    <div class="lbTabs" role="tablist">
+      <button data-m="classic" role="tab" tabindex="-1">Classic</button><button data-m="break" role="tab" tabindex="-1">Break everything</button><button data-m="endless" role="tab" tabindex="-1">Endless</button>
+    </div>
+    <p id="lbStatus" role="status"></p>
+    <div class="lbCols">
+      <section data-m="classic"></section><section data-m="break"></section><section data-m="endless"></section>
+    </div>
+    <p class="lbNote">Finish a match, then use <b>Submit to leaderboard</b> on the result card to put your run here.</p>
   </div>
 </div>
 
@@ -226,6 +328,7 @@
 <div id="flash"></div>
 <div id="introHint">Press any key or click to skip</div>
 
+<div id="pull" aria-hidden="true">&#8595; Pull down to reload</div>
 <div id="joyZone"></div>
 <div id="sprintZone"></div>
 <div id="joyBase"><div id="joyKnob"></div></div>
@@ -1891,12 +1994,212 @@ const MAP_BLURB = {                       // what each map's opening intro is (a
 };
 const fmtTime = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
+/* ---------------------------------------------------------------------
+   Records and the leaderboard.
+   Every finished match is a "run": the mode, the map, a name of up to 5 letters, the points and the time. One name can have many runs.
+   Your own runs are kept in this browser, and the PUBLIC LEADERBOARD is a file in the GitHub repo (records.json) that the game reads each time
+   it is used. A name's records log = its runs from this browser + its runs on the public leaderboard. Each mode ranks in its own way:
+   Classic by points, Break everything by fastest time (only finished runs count), Endless by longest survival.
+   --------------------------------------------------------------------- */
+const REPO = 'MiK32000/cat-havoc';
+const BOARD_URL = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? 'records.json' : 'https://raw.githubusercontent.com/' + REPO + '/main/records.json';
+const REC_MODES = {
+  classic: { label: 'Classic', rule: 'most points', cols: ['points', 'time'], cmp: (a, b) => b.points - a.points || b.time - a.time },
+  break:   { label: 'Break everything', rule: 'fastest time', cols: ['time', 'points'], cmp: (a, b) => a.time - b.time || b.points - a.points },
+  endless: { label: 'Endless', rule: 'longest survival', cols: ['time', 'points'], cmp: (a, b) => b.time - a.time || b.points - a.points },
+};
+const REC = { name: '', runs: [], board: { classic: [], break: [], endless: [] }, boardInfo: { ok: null, at: 0, updated: null }, pending: null, last: null };
+const REC_KEY = 'catHavoc.records.v1', BOARD_KEY = 'catHavoc.board.v1';
+let lbTab = 'classic';
+const cleanName = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);                      // up to 5 letters, A-Z
+const fmtRec = t => t < 100 ? t.toFixed(1) + 's' : Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(1);       // 41.2s, then 1:52.3
+const runKey = r => [r.mode, r.map, r.name, r.points, r.time, r.date].join('|');
+function cleanRun(r) {                    // a safe copy of a run (anything that isn't a proper run gives null)
+  if (!r || !REC_MODES[r.mode] || !MAPS[r.map]) return null;
+  const name = cleanName(r.name), points = Math.round(+r.points), time = Math.round(+r.time * 10) / 10;
+  if (!name || !(points >= 0) || !(time >= 0) || points > 100000 || time > 36000) return null;
+  return { mode: r.mode, map: r.map, name, points, time, date: typeof r.date === 'string' ? r.date.replace(/[^0-9-]/g, '').slice(0, 10) : '' };
+}
+function recLoad() {
+  try { const s = JSON.parse(localStorage.getItem(REC_KEY) || '{}'); REC.name = cleanName(s.name); REC.runs = (Array.isArray(s.runs) ? s.runs : []).map(cleanRun).filter(Boolean); } catch (e) { /* no saved records */ }
+  try { const b = JSON.parse(localStorage.getItem(BOARD_KEY) || 'null'); if (b) applyBoard(b); } catch (e) { /* no saved copy of the leaderboard */ }
+}
+function recSave() { try { localStorage.setItem(REC_KEY, JSON.stringify({ name: REC.name, runs: REC.runs })); } catch (e) { /* private browsing: records last until the page closes */ } }
+function applyBoard(d) {                  // d = the contents of records.json
+  const b = { classic: [], break: [], endless: [] };
+  for (const m in b) if (d && Array.isArray(d[m])) b[m] = d[m].map(r => cleanRun(Object.assign({}, r, { mode: m }))).filter(Boolean).sort(REC_MODES[m].cmp).slice(0, 50);
+  REC.board = b; REC.boardInfo.updated = d && typeof d.updated === 'string' ? d.updated.slice(0, 10) : null;
+}
+let boardPromise = null, boardSeq = 0;
+function fetchBoard(force) {              // the public leaderboard lives in the repo: read it again whenever it is needed (at most every 20 seconds)
+  if (boardPromise && !force && Date.now() - REC.boardInfo.at < 20000) return boardPromise;
+  REC.boardInfo.at = Date.now();
+  const id = ++boardSeq;                  // (if two reads overlap, only the newest one counts)
+  boardPromise = fetch(BOARD_URL + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => { if (id !== boardSeq) return; applyBoard(d); REC.boardInfo.ok = true; try { localStorage.setItem(BOARD_KEY, JSON.stringify(d)); } catch (e) { /* fine */ } })
+    .catch(() => { if (id === boardSeq) REC.boardInfo.ok = false; });
+  return boardPromise;
+}
+function recordRun(run) {                 // keep a name's best 20 runs per mode in this browser
+  if (REC.runs.some(r => runKey(r) === runKey(run))) return;
+  REC.runs.push(run);
+  const drop = new Set(REC.runs.filter(r => r.name === run.name && r.mode === run.mode).sort(REC_MODES[run.mode].cmp).slice(20));
+  REC.runs = REC.runs.filter(r => !drop.has(r)); recSave();
+}
+function runsOf(name, mode) {             // everything this name has done in this mode, best first: from this browser and from the public leaderboard
+  const seen = new Set(), out = [];
+  for (const r of REC.runs.concat(REC.board[mode])) if (r.name === name && r.mode === mode && !seen.has(runKey(r))) { seen.add(runKey(r)); out.push(r); }
+  return out.sort(REC_MODES[mode].cmp);
+}
+const boardRank = run => REC.board[run.mode].filter(e => runKey(e) !== runKey(run) && REC_MODES[run.mode].cmp(e, run) < 0).length + 1;   // where the run is (or would be) on the public leaderboard
+const submitUrl = run => 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent('[score] ' + run.mode + ' ' + run.name + ' ' + run.points) + '&body=' + encodeURIComponent(
+  'Press "Submit new issue" and this run is added to the Cat Havoc leaderboard automatically. Please do not change the lines below.\n\ncat-havoc-score v1\nmode: ' + run.mode +
+  '\nmap: ' + run.map + '\nname: ' + run.name + '\npoints: ' + run.points + '\ntime: ' + run.time.toFixed(1) + '\n');
+function domEl(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+function recTable(rows, mode, hiKey) {    // rows: [{ rank, run }, 'gap', ...]. The two columns after the name are in this mode's order: points then time, or time then points
+  const [c1, c2] = REC_MODES[mode].cols, ol = domEl('ol', 'recList'), cell = (li, cls, t) => li.appendChild(domEl('span', cls, t)), val = (r, c) => c === 'points' ? r.points + ' pts' : fmtRec(r.time);
+  const head = domEl('li', 'head');
+  cell(head, 'rk', '#'); cell(head, 'nm', 'NAME'); cell(head, 'v1', c1 === 'points' ? 'POINTS' : 'TIME'); cell(head, 'v2', c2 === 'points' ? 'POINTS' : 'TIME'); cell(head, 'mp', 'MAP');
+  ol.appendChild(head);
+  for (const row of rows) {
+    if (row === 'gap') { ol.appendChild(domEl('li', 'gap', '⋮')); continue; }
+    const li = domEl('li'), r = row.run;
+    if (hiKey && runKey(r) === hiKey) li.classList.add('hi');
+    if (REC.name && r.name === REC.name) li.classList.add('me');
+    cell(li, 'rk', row.rank); cell(li, 'nm', r.name); cell(li, 'v1', val(r, c1)); cell(li, 'v2', val(r, c2)); cell(li, 'mp', MAPS[r.map].label);
+    ol.appendChild(li);
+  }
+  return ol;
+}
+function setName(raw, msgEl) {            // true if the name was good
+  const n = cleanName(raw);
+  if (!n) { msgEl.textContent = 'Use 1 to 5 letters (A-Z).'; return false; }
+  REC.name = n; recSave();
+  if (REC.pending) { const run = cleanRun(Object.assign({}, REC.pending, { name: n })); const mode = REC.pending.mode; REC.pending = null; if (run) { recordRun(run); REC.last = { mode, run }; } }
+  msgEl.textContent = 'Saved as ' + n + '.';
+  renderLb(); if (state === 'won' || state === 'lost') renderRecBox();
+  return true;
+}
+function finishRecords(result) {          // a match just ended: file the run and show the records log of this mode and this name
+  const mdl = mode, raw = { mode: mdl, map: currentMap, points: score, time: Math.round(elapsed * 10) / 10, date: new Date().toISOString().slice(0, 10) };
+  REC.pending = null;
+  if (mdl === 'break' && result !== 'won') REC.last = { mode: mdl, skip: 'Break everything records are saved when you break everything. Next time!' };
+  else if (REC.name) { const run = cleanRun(Object.assign({}, raw, { name: REC.name })); recordRun(run); REC.last = { mode: mdl, run }; }
+  else { REC.pending = raw; REC.last = { mode: mdl, pending: true }; }
+  renderRecBox();
+  fetchBoard().then(() => { if (REC.name && (state === 'won' || state === 'lost')) renderRecBox(); });      // (the public rank is filled in once the leaderboard has been read)
+}
+function renderRecBox() {                 // the box on the result card
+  const box = $('recBox'); box.textContent = '';
+  const L = REC.last; if (!L) return;
+  const rules = REC_MODES[L.mode];
+  if (L.skip) { box.appendChild(domEl('p', 'recNote', L.skip)); return; }
+  if (!REC.name) {                        // no name yet: ask for one, then the run is saved under it
+    const f = domEl('div', 'recForm'), inp = domEl('input'), btn = domEl('button', 'opt', 'Save'), msg = domEl('div', 'recNote');
+    f.appendChild(domEl('p', '', 'Enter a name (up to 5 letters) to save this run.'));
+    inp.id = 'recName'; inp.maxLength = 5; inp.placeholder = 'NAME'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'characters'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('aria-label', 'Your name, up to 5 letters');
+    btn.tabIndex = -1; msg.id = 'recMsg';
+    const save = () => setName(inp.value, msg);
+    inp.addEventListener('input', () => { inp.value = cleanName(inp.value); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+    btn.addEventListener('click', save);
+    f.append(inp, btn, msg); box.appendChild(f);
+    if (!touchUI) setTimeout(() => inp.focus(), 60);
+    return;
+  }
+  const run = L.run, who = run.name, list = runsOf(who, L.mode), key = runKey(run), idx = list.findIndex(r => runKey(r) === key), rank = idx + 1, limit = window.innerHeight < 520 ? 4 : 7;      // (always the name this run was saved under, even if the name was changed since)
+  const rows = list.slice(0, limit).map((r, i) => ({ rank: i + 1, run: r }));
+  if (idx >= limit) { rows.push('gap'); rows.push({ rank, run: list[idx] }); }
+  const head = domEl('div', 'recHead'); head.append(domEl('b', '', who), document.createTextNode(' · ' + rules.label + ' records '), domEl('small', '', '(' + rules.rule + ')'));
+  box.append(head, recTable(rows, L.mode, key));
+  box.appendChild(domEl('p', 'recNote' + (rank === 1 ? ' good' : ''), list.length === 1 ? 'First ' + rules.label + ' record saved!' : rank === 1 ? 'New personal best!' : 'This run is #' + rank + ' of your ' + list.length + '.'));
+  const onBoard = REC.board[L.mode].some(r => runKey(r) === key), pr = boardRank(run), known = REC.boardInfo.ok === true, actions = domEl('div', 'recActions'), pub = domEl('p', 'recNote');
+  if (onBoard) pub.textContent = 'On the public leaderboard: #' + pr + '.';
+  else if (known && pr > 10) pub.textContent = 'Not in the public top 10 yet (it would be #' + pr + ').';
+  else {
+    pub.textContent = known ? 'This run would be #' + pr + ' on the public leaderboard.' : REC.boardInfo.ok === false ? "Couldn't reach the leaderboard just now, but you can still submit this run." : 'Checking the public leaderboard...';
+    const a = domEl('a', 'opt', 'Submit to leaderboard'); a.href = submitUrl(run); a.target = '_blank'; a.rel = 'noopener'; actions.appendChild(a);
+  }
+  const lbb = domEl('button', 'opt', 'Leaderboard'); lbb.tabIndex = -1; lbb.addEventListener('click', () => openLb(L.mode)); actions.appendChild(lbb);
+  box.append(pub, actions);
+}
+function openLb(tab) {
+  lbTab = REC_MODES[tab] ? tab : selectedMode;
+  $('lb').classList.remove('hidden'); $('nameIn').value = REC.name; $('nameMsg').textContent = '';
+  renderLb(); fetchBoard(true).then(renderLb);                                                                 // (read the leaderboard from the repo each time it is opened)
+}
+function closeLb() { $('lb').classList.add('hidden'); }
+function renderLb() {
+  if ($('lb').classList.contains('hidden')) return;
+  const info = REC.boardInfo, total = REC.board.classic.length + REC.board.break.length + REC.board.endless.length;
+  $('lbStatus').textContent = info.ok === null && !total ? 'Loading the leaderboard...' : info.ok === false ? (total ? "Couldn't load the latest leaderboard, so this is the last copy this browser saw." : "The leaderboard can't be reached right now.") : 'Updated ' + (info.updated || 'just now') + ' · ' + total + ' run' + (total === 1 ? '' : 's');
+  for (const b of document.querySelectorAll('.lbTabs button')) b.classList.toggle('on', b.dataset.m === lbTab);
+  for (const sec of document.querySelectorAll('.lbCols section')) {
+    const m = sec.dataset.m, rules = REC_MODES[m];
+    sec.classList.toggle('on', m === lbTab); sec.textContent = '';
+    const h = domEl('h3', '', rules.label); h.appendChild(domEl('small', '', rules.rule)); sec.appendChild(h);
+    const list = REC.board[m].slice(0, 10);
+    sec.appendChild(list.length ? recTable(list.map((run, i) => ({ rank: i + 1, run })), m, null) : domEl('p', 'recEmpty', 'No runs yet. Be the first!'));
+  }
+}
+$('lbBtn').addEventListener('click', () => openLb());
+$('lbClose').addEventListener('click', closeLb);
+$('lb').addEventListener('click', e => { if (e.target === $('lb')) closeLb(); });
+for (const b of document.querySelectorAll('.lbTabs button')) b.addEventListener('click', () => { lbTab = b.dataset.m; renderLb(); });
+$('nameIn').addEventListener('input', e => { e.target.value = cleanName(e.target.value); });
+$('nameIn').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeLb(); } else if (e.key === 'Enter') { e.preventDefault(); if (setName(e.target.value, $('nameMsg'))) e.target.blur(); } });
+$('nameIn').addEventListener('change', e => { if (e.target.value) setName(e.target.value, $('nameMsg')); });
+recLoad();
+
+/* The QR code in the top-left of the main menu opens the game: https://mik32000.github.io/cat-havoc/
+   The pattern below was made once with a standard QR encoder (version 3, error correction M) and checked by decoding it again, so the game needs no
+   QR library and no network to show it. If the game ever moves to another address, make a new pattern for the new link and replace these rows. */
+const QR_ROWS = [
+  '11111110101111000011101111111',
+  '10000010110011001000001000001',
+  '10111010011111111001101011101',
+  '10111010101110010110101011101',
+  '10111010001011111001001011101',
+  '10000010010000100111001000001',
+  '11111110101010101010101111111',
+  '00000000100001111100100000000',
+  '10110111010011111110001001011',
+  '01111100100010001111101010001',
+  '01110110111010100100100010110',
+  '01111101001001110011100000001',
+  '00110010001100011100110101100',
+  '01010100100101011001011100111',
+  '10000011000000100111101110111',
+  '10111001011111010000010000010',
+  '01001010100010000001100111010',
+  '00111100001001010100110101110',
+  '10000110111110010100110110100',
+  '00010000011110000111000110100',
+  '01011010010101011111111111100',
+  '00000000111011101010100011111',
+  '11111110110111001001101011010',
+  '10000010101000000010100011011',
+  '10111010000010100100111110100',
+  '10111010111100110100000111001',
+  '10111010110111001000110100101',
+  '10000010010100011000110111010',
+  '11111110101011101010100010010',
+];
+(function drawQr() {
+  const cv = $('qrCanvas'), n = QR_ROWS.length, quiet = 4, m = 6, size = (n + quiet * 2) * m;      // a white border of 4 squares round it, as a scanner needs
+  cv.width = cv.height = size;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.fillStyle = '#000';
+  QR_ROWS.forEach((row, r) => { for (let c = 0; c < n; c++) if (row[c] === '1') g.fillRect((c + quiet) * m, (r + quiet) * m, m, m); });
+})();
+
 function startRound() {
   mode = selectedMode;
   score = 0; timeLeft = ROUND_TIME; elapsed = 0;
   for (const s of trail) s.life = 0;
   placeEntities();
   resetInput(); follow.sx = follow.sz = 0;                                 // the cat waits for the first key press or mouse move
+  REC.last = null; REC.pending = null; $('recBox').textContent = '';
   resetRoundObjects();
   document.body.classList.remove('inMenu');
   $('timeLabel').textContent = MODES[mode].hud;
@@ -2114,7 +2417,7 @@ const INTROS = {
 };
 function endRound(result) {
   state = result; endedAt = performance.now();
-  resetInput(); document.body.classList.remove('playing');
+  resetInput(); document.body.classList.remove('playing'); $('touchHint').classList.remove('show');
   let title, text;
   if (result === 'lost') {
     title = 'Caught!'; text = (world.def.guards ? 'The guards got you.' : 'The owner got you.') + ' Score: ' + score;
@@ -2123,8 +2426,9 @@ function endRound(result) {
   } else if (mode === 'break') { title = 'You broke everything!'; text = 'Every last thing is smashed. Score: ' + score + ' · Time: ' + fmtTime(elapsed); }
   else { title = 'You got away!'; text = 'A whole minute without getting caught. Score: ' + score; }
   $('ovTitle').textContent = title; $('ovText').textContent = text;
-  $('ovGo').textContent = touchUI ? 'Tap anywhere to play again' : 'Press an arrow key, click or tap to play again';
+  $('ovGo').textContent = touchUI ? 'Tap Play again to go again' : 'Press an arrow key, or click Play again';
   $('overlay').classList.remove('hidden');
+  finishRecords(result);                                                                          // file this run and show the records log
 }
 function canStart() { return (state === 'won' || state === 'lost') && performance.now() - endedAt >= 700; }   // don't restart by accident
 function tryStart() { if (canStart()) startRound(); }
@@ -2148,6 +2452,7 @@ function showMenu() {
   for (const k in keys) keys[k] = false;
   resetInput(); document.body.classList.remove('playing');
   document.body.classList.add('inMenu'); $('hud').classList.add('hidden'); $('overlay').classList.add('hidden');
+  closeLb(); fetchBoard();               // (the public leaderboard is read from the repo when the menu opens)
   useWorld('house');                     // the menu's chase plays in the house's living room
   refreshMenuUi();
   enterMenuScene(); updateFade();
@@ -2159,8 +2464,8 @@ for (const [id, apply] of [['segMap', v => { selectedMap = v; }], ['segMode', v 
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; apply(b.dataset.v); refreshMenuUi(); b.blur(); });
 }
 $('camBtn').addEventListener('click', e => { selectedCam = !selectedCam; refreshMenuUi(); e.currentTarget.blur(); });   // Cat cam is an on/off button
-$('playBtn').addEventListener('click', playSelected);
-$('againBtn').addEventListener('click', tryStart);
+$('playBtn').addEventListener('click', () => { goFullscreen(); playSelected(); });             // (a tap on PLAY / Play again also hides a phone's address bar)
+$('againBtn').addEventListener('click', () => { goFullscreen(); tryStart(); });
 $('toMenuBtn').addEventListener('click', () => { if (state === 'won' || state === 'lost') showMenu(); });
 $('menuBtn').addEventListener('click', () => { if (state === 'playing') showMenu(); });
 
@@ -2242,9 +2547,47 @@ function touchHintOnce() {                                                      
   if (!touchUI || touchHintOnce.done) return;
   touchHintOnce.done = true; const el = $('touchHint'); el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 4500);
 }
+/* Hide the browser's address bar on a phone: go fullscreen on a tap (browsers only allow that from a tap, not by themselves). It's tried on the first
+   touch and again every time PLAY / Play again is tapped, so leaving fullscreen on purpose isn't undone until the next round. Android Chrome and iPads
+   support it. An iPhone's Safari doesn't, but "Add to Home Screen" there opens the game with no address bar at all. */
+function goFullscreen() {
+  if (!touchUI) return;
+  const el = document.documentElement, ask = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!ask || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try { const p = ask.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => { /* not allowed right now: fine */ }); } catch (e) { /* fine */ }
+}
+let firstTouchDone = false;
+window.addEventListener('pointerup', e => { if (e.pointerType === 'touch' && !firstTouchDone) { firstTouchDone = true; goFullscreen(); } }, true);
+/* Swipe down to reload: in the main menu, drag down from the top part of the screen (on the animation or the title, not on the buttons) and let go. */
+function reloadPage() { location.reload(); }
+const pull = { id: null, y0: 0, dy: 0 }, PULL_GO = 110, pullEl = $('pull');
+function pullShow(dy) {
+  pullEl.classList.add('drag'); pullEl.classList.toggle('ready', dy >= PULL_GO);
+  pullEl.textContent = dy >= PULL_GO ? '↑ Release to reload' : '↓ Pull down to reload';
+  pullEl.style.transform = 'translate(-50%, calc(-140% + ' + Math.min(dy * 0.75, 120) + 'px))';
+}
+function pullHide() { pullEl.classList.remove('drag', 'ready'); pullEl.style.transform = ''; }
+window.addEventListener('pointerdown', e => {
+  if (!touchUI || e.pointerType !== 'touch' || state !== 'menu' || pull.id !== null || !$('lb').classList.contains('hidden')) return;
+  if (e.target && e.target.closest && e.target.closest('.panel, #lb, #lbBtn, input, select, button, a')) return;           // swipes that start on the menu itself scroll or tap it
+  if (e.clientY > window.innerHeight * 0.6) return;
+  pull.id = e.pointerId; pull.y0 = e.clientY; pull.dy = 0;
+}, true);
+window.addEventListener('pointermove', e => {
+  if (e.pointerId !== pull.id) return;
+  pull.dy = Math.max(0, e.clientY - pull.y0); if (pull.dy > 6) pullShow(pull.dy);
+}, true);
+for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => {
+  if (e.pointerId !== pull.id) return;
+  const go = type === 'pointerup' && pull.dy >= PULL_GO && state === 'menu';
+  pull.id = null; pull.dy = 0;
+  if (go) { pullEl.classList.remove('drag'); pullEl.textContent = 'Reloading...'; pullEl.style.transform = 'translate(-50%, 24px)'; setTimeout(reloadPage, 120); } else pullHide();
+}, true);
 
 const MENU_KEYS = { Digit1: ['map', 'house'], Digit2: ['map', 'park'], Digit3: ['map', 'prison'], Digit4: ['mode', 'classic'], Digit5: ['mode', 'break'], Digit6: ['mode', 'endless'], KeyC: ['cam'] };
 window.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;             // typing a name: those keys are not the game's
+  if (!$('lb').classList.contains('hidden')) { if (e.code === 'Escape') { e.preventDefault(); closeLb(); } return; }   // the leaderboard is open: Esc closes it, nothing else reaches the game
   if (state === 'intro') { e.preventDefault(); if (e.code === 'Escape') showMenu(); else if (!e.repeat) skipIntro(); return; }      // the prison break: Esc = menu, any other key skips it
   if (state === 'menu') {                                      // main menu: 1-3 pick the map, 4-6 the mode, C toggles the cat cam, Enter/Space plays
     const choice = MENU_KEYS[e.code];
@@ -2437,7 +2780,7 @@ function updateGuard(g, dt) {
   const lookX = g.x + dx * (1 - 1 / Math.max(dist, 1.01)), lookZ = g.z + dz * (1 - 1 / Math.max(dist, 1.01));
   if (dist < 8 && g.nav.los(g.x, g.z, lookX, lookZ)) { tx = cat.x; tz = cat.z; }   // can see the cat: go straight at it
   else [tx, tz] = g.nav.waypoint(g.x, g.z);
-  const ex = tx - g.x, ez = tz - g.z, m = Math.hypot(ex, ez);
+  const ex = tx - g.x, ez = tz - g.z, m = Math.hypot(ex, ez) || 1;                 // (never divide by zero)
   const arrived = m < 0.25 && !(tx === cat.x && tz === cat.z);
   approachVelocity(g, arrived ? 0 : ex / m * speed, arrived ? 0 : ez / m * speed, 40, dt);
   g.x += g.vx * dt; g.z += g.vz * dt;
