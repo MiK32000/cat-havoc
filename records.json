@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "updated": "2026-12-08T15:00:59.259Z",
+  "updated": "2026-12-08T15:04:22.836Z",
   "classic": [
+    {
+      "name": "MIKE",
+      "points": 280,
+      "time": 30,
+      "map": "house",
+      "date": "2026-12-08"
+    },
     {
       "name": "MIKE",
       "points": 160,
