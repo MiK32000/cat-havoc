@@ -11,7 +11,7 @@ Every version has its own permanent link, so an older version never changes when
 
 | Version | Play | Notes |
 |---|---|---|
-| **cat.v4** | **<https://mik32000.github.io/cat-havoc/v4/>** | Fourth version: records with a name of up to 5 letters, a public leaderboard with a section for each game mode, a QR code in the main menu, and more phone polish (no double-tap zoom, no address bar, swipe down to reload). See the update notes below. |
+| **cat.v4** | **<https://mik32000.github.io/cat-havoc/v4/>** | Fourth version: records with a name of up to 5 letters, a public leaderboard with a section for each game mode, a QR code pop-up in the main menu, and more phone polish (no double-tap zoom, no address bar, swipe down to reload). See the update notes below. |
 | cat.v3 | <https://mik32000.github.io/cat-havoc/v3/> | Third version: a snowy Prison map with three guards, an opening intro on every map, smaller obstacle hitboxes for the cat, straight-line mouse steering, and touch controls for phones. |
 | cat.v2 | <https://mik32000.github.io/cat-havoc/v2/> | Second version: 9-room house, a park, three game modes, a main menu, Cat cam (with its fade to darkness) and new controls. |
 | cat.v1 | <https://mik32000.github.io/cat-havoc/v1/> | First version, exactly as it was released: one small three-room house and a 60-second round. |
@@ -51,7 +51,7 @@ The rules around it: the whole game fits on one screen, you can play with the mo
 - Scores are reported by the game itself, so a determined person could still make one up. This is a friendly leaderboard, not an anti-cheat system, and names aren't verified (two people using the same name share a log).
 
 **A QR code in the main menu**
-- The top-left corner of the main menu shows a **QR code that opens the game** (the Latest link above), so you can put it on a phone by scanning it from another screen. It is smaller on phones.
+- A small **QR button** in the top-left corner of the main menu opens a **pop-up window** (like the leaderboard) with a large **QR code that opens the game** (the Latest link above) and the **full link, `https://mik32000.github.io/cat-havoc/`, written underneath**. Scan it to put the game on a phone, or copy the link. Close it with the ✕, by clicking outside it, or with **Esc**.
 
 **More polish on phones**
 - **No double-tap zoom:** double-tapping no longer zooms the page. Taps and swipes still work normally.
@@ -189,7 +189,7 @@ The rules around it: the whole game fits on one screen, you can play with the mo
 | Start / play again | Enter or Space on the menu; a movement key on the result card | Click **PLAY** / **Play again** | Tap **PLAY** / **Play again** |
 | Skip an intro | Any key | Click | Tap |
 | Back to the menu | **Esc** (or **M** on the result card) | The **MENU** button | The **MENU** button |
-| Leaderboard | Click the trophy button (**Esc** closes it) | Click the trophy button | Tap the trophy button |
+| Leaderboard / QR code | Click the trophy button or the **QR** button (**Esc** closes the pop-up) | Click the trophy button or the **QR** button | Tap the trophy button or the **QR** button |
 | Reload the game | Reload the page | Reload the page | Swipe down from the top of the main menu |
 
 On the main menu, **1 / 2 / 3** pick the map, **4 / 5 / 6** pick the mode and **C** switches Cat cam on and off.
