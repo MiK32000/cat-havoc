@@ -1,7 +1,15 @@
 {
   "version": 1,
-  "updated": null,
-  "classic": [],
+  "updated": "2026-12-08T15:00:59.259Z",
+  "classic": [
+    {
+      "name": "MIKE",
+      "points": 160,
+      "time": 15.7,
+      "map": "house",
+      "date": "2026-12-08"
+    }
+  ],
   "break": [],
   "endless": []
 }
